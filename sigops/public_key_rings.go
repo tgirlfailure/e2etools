@@ -1,0 +1,58 @@
+package sigops
+
+import (
+	"crypto/ed25519"
+	"e2etools/encops"
+	"encoding/hex"
+	"strings"
+)
+
+type PublicKeyRing [10]ed25519.PublicKey
+
+func (pkr PublicKeyRing) Verify(msg []byte, sig *Signature) bool {
+	for i, pub := range pkr {
+		if !ed25519.Verify(pub, msg, sig[i]) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func (pkr PublicKeyRing) ToHex(sep string) string {
+	key_bytes := [][]byte{}
+
+	for _, key := range pkr {
+		key_bytes = append(key_bytes, []byte(key))
+	}
+
+	return strings.Join(encops.EncodeAll(key_bytes, hex.EncodeToString), sep)
+}
+
+func (pkr *PublicKeyRing) LoadHex(enc, sep string) error {
+	key_bytes, err := encops.DecodeAll(strings.Split(enc, sep), hex.DecodeString)
+
+	if err != nil {
+		return err
+	}
+
+	if len(key_bytes) != 10 {
+		return ErrMalformedHex
+	}
+
+	for i, bytes := range key_bytes {
+		pkr[i] = ed25519.PublicKey(bytes)
+	}
+
+	return nil
+}
+
+func (pkr PublicKeyRing) VerifyHex(msg []byte, enc string, sep string) (bool, error) {
+	sig := &Signature{}
+
+	if err := sig.LoadHex(enc, sep); err != nil {
+		return false, err
+	}
+
+	return pkr.Verify(msg, sig), nil
+}
