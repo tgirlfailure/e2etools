@@ -1,9 +1,10 @@
 package sigops
 
 import (
-	"e2etools/encops"
 	"encoding/hex"
 	"strings"
+
+	"github.com/tgirlfailure/e2etools/encops"
 )
 
 type Signature [10][]byte

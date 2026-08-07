@@ -2,9 +2,10 @@ package sigops
 
 import (
 	"crypto/ed25519"
-	"e2etools/encops"
 	"encoding/hex"
 	"strings"
+
+	"github.com/tgirlfailure/e2etools/encops"
 )
 
 type PrivateKeyRing [10]ed25519.PrivateKey

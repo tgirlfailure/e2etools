@@ -1,9 +1,10 @@
 package gcmops
 
 import (
-	"e2etools/encops"
 	"encoding/hex"
 	"strings"
+
+	"github.com/tgirlfailure/e2etools/encops"
 )
 
 type Ciphertext struct {

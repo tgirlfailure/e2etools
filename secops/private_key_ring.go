@@ -3,9 +3,10 @@ package secops
 import (
 	"crypto/mlkem"
 	"crypto/sha512"
-	"e2etools/encops"
 	"encoding/hex"
 	"strings"
+
+	"github.com/tgirlfailure/e2etools/encops"
 )
 
 type PrivateKeyRing [10]*mlkem.DecapsulationKey1024

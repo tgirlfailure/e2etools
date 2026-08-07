@@ -3,7 +3,8 @@ package keyops
 import (
 	"crypto/hkdf"
 	"crypto/sha512"
-	"e2etools/gcmops"
+
+	"github.com/tgirlfailure/e2etools/gcmops"
 )
 
 type KeyGenerator struct {

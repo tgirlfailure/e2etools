@@ -3,10 +3,11 @@ package secops
 import (
 	"crypto/mlkem"
 	"crypto/rand"
-	"e2etools/encops"
 	"encoding/hex"
 	"math/big"
 	"strings"
+
+	"github.com/tgirlfailure/e2etools/encops"
 )
 
 type PublicKeyRing [10]*mlkem.EncapsulationKey1024
