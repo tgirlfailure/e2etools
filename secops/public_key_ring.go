@@ -10,8 +10,10 @@ import (
 	"github.com/tgirlfailure/e2etools/encops"
 )
 
+// PublicKeyRing is the public-facing companion to PrivateKeyRing.
 type PublicKeyRing [10]*mlkem.EncapsulationKey1024
 
+// ToHex serializes all public keys into a separator-delimited hex string.
 func (pkr PublicKeyRing) ToHex(sep string) string {
 	data := [][]byte{}
 	for _, key := range pkr {
@@ -21,6 +23,7 @@ func (pkr PublicKeyRing) ToHex(sep string) string {
 	return strings.Join(encops.EncodeAll(data, hex.EncodeToString), sep)
 }
 
+// LoadHex reconstructs a public key ring from hex-encoded key material.
 func (pkr *PublicKeyRing) LoadHex(enc, sep string) error {
 	key_byte_arrays, err := encops.DecodeAll(strings.Split(enc, sep), hex.DecodeString)
 
@@ -45,10 +48,8 @@ func (pkr *PublicKeyRing) LoadHex(enc, sep string) error {
 	return nil
 }
 
-// returns the shared secret, its encrypted form, and its hash.
-// picks one of the provided encapsulation keys at random and uses it.
-// the other encapsulation keys are essentially red herrings, making
-// it effectively impossible to gague anything about the secret.
+// Encapsulate picks one public key at random, encrypts with it, and returns
+// the plaintext secret along with its ciphertext and verification hash.
 func (pkr *PublicKeyRing) Encapsulate() (*EncapsulatedSecret, error) {
 	random_index, _ := rand.Int(rand.Reader, big.NewInt(10))
 	secret, ciphertext := pkr[random_index.Int64()].Encapsulate()

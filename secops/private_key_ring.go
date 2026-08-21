@@ -9,11 +9,13 @@ import (
 	"github.com/tgirlfailure/e2etools/encops"
 )
 
+// PrivateKeyRing holds a fixed-size set of decapsulation keys.
 type PrivateKeyRing [10]*mlkem.DecapsulationKey1024
 
 func NewPrivateKeyRing() (*PrivateKeyRing, error) {
 	pkr := PrivateKeyRing{}
 
+	// Generate one private key per slot in the ring.
 	for i := range 10 {
 		dk, err := mlkem.GenerateKey1024()
 
@@ -27,6 +29,7 @@ func NewPrivateKeyRing() (*PrivateKeyRing, error) {
 	return &pkr, nil
 }
 
+// ToHex serializes all private keys into a separator-delimited hex string.
 func (pkr PrivateKeyRing) ToHex(sep string) string {
 	key_byte_arrays := [][]byte{}
 
@@ -37,6 +40,7 @@ func (pkr PrivateKeyRing) ToHex(sep string) string {
 	return strings.Join(encops.EncodeAll(key_byte_arrays, hex.EncodeToString), sep)
 }
 
+// LoadHex reconstructs a private key ring from hex-encoded key material.
 func (pkr *PrivateKeyRing) LoadHex(enc, sep string) error {
 	key_byte_arrays, err := encops.DecodeAll(strings.Split(enc, sep), hex.DecodeString)
 
@@ -61,6 +65,7 @@ func (pkr *PrivateKeyRing) LoadHex(enc, sep string) error {
 	return nil
 }
 
+// PublicKeyRing derives the matching public keys from the private ring.
 func (pkr PrivateKeyRing) PublicKeyRing() *PublicKeyRing {
 	pub := PublicKeyRing{}
 
@@ -71,11 +76,8 @@ func (pkr PrivateKeyRing) PublicKeyRing() *PublicKeyRing {
 	return &pub
 }
 
-// tries all available decapsulation keys to see
-// which one the other end's picked for encapsulation.
-// fails if none of the keys manage to decrypt the
-// encapsulated secret into a plaintext that matches
-// the provided hex.
+// DecapsulateSecret tries each private key until one successfully decrypts the
+// ciphertext and produces a plaintext whose hash matches the stored hash.
 func (pkr PrivateKeyRing) DecapsulateSecret(enc *EncapsulatedSecret) ([]byte, error) {
 	if enc == nil {
 		return nil, ErrNilEncapsulatedSecret
@@ -86,7 +88,8 @@ func (pkr PrivateKeyRing) DecapsulateSecret(enc *EncapsulatedSecret) ([]byte, er
 	for _, key := range pkr {
 		secret, _ = key.Decapsulate(enc.ciphertext)
 
-		// this also handles the hypothetical case of the wrong key working.
+		// This also covers the case where the wrong key happens to produce
+		// some output; the hash check ensures we only accept the real secret.
 		if secret != nil {
 			if sha512.Sum512(secret) == [64]byte(enc.hash) {
 				return secret, nil

@@ -6,6 +6,10 @@ import (
 	"time"
 )
 
+// GenerateTOTPKey generates a time-based one-time password.
+//
+// It derives the moving factor from the current Unix time, using the configured
+// time step x and start time t0, then delegates to HOTP generation.
 func GenerateTOTPKey(secret []byte, x int, t0 int, digits int, hash_function func() hash.Hash) (int, error) {
 	if x < 0 {
 		x = DEFAULT_TOTP_X
