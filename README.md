@@ -405,6 +405,3 @@ code := otpops.GenerateTOTPKey(
 ## Status
 
 This package is best thought of as a utility toolkit for experimentation, protocol prototyping, and opinionated crypto workflows in Go.
-```
-
-If you want, I can also turn this into a polished README with badges, install instructions, and per-package code blocks.
